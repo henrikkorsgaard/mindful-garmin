@@ -17,6 +17,8 @@ class TryMenuDelegate extends WatchUi.Menu2InputDelegate {
             exercise = GarminBreatheApp.EX_OBSERVE;
         } else if (id.equals("feel")) {
             exercise = GarminBreatheApp.EX_FEEL;
+        } else if (id.equals("stretch")) {
+            exercise = GarminBreatheApp.EX_STRETCH;
         }
 
         if (exercise >= 0) {

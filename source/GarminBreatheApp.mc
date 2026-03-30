@@ -12,18 +12,20 @@ import Toybox.WatchUi;
 (:background)
 class GarminBreatheApp extends Application.AppBase {
 
-    // The 3 exercises
+    // The 5 exercises
     static const EX_BREATHE = 0;
     static const EX_OBSERVE = 1;
     static const EX_FEEL = 2;
-    static const NUM_EXERCISES = 3;
+    static const EX_STRETCH = 3;
+    static const NUM_EXERCISES = 4;
 
     private static const ANCHOR_WORDS = ["Safe", "Slow", "Here", "Feel"];
 
     static const REMINDER_MESSAGES = [
         "Slow down\nand breathe",
         "Slow down\nand observe",
-        "Slow down\nand feel"
+        "Slow down\nand feel",
+        "Slow down\nand stretch"
     ];
 
     function initialize() {
@@ -73,9 +75,10 @@ class GarminBreatheApp extends Application.AppBase {
 
     static function createTryMenu() as WatchUi.Menu2 {
         var menu = new WatchUi.Menu2({:title => "Try Exercise"});
-        menu.addItem(new WatchUi.MenuItem("Breathe", "Guided", "breathe", null));
-        menu.addItem(new WatchUi.MenuItem("Observe", "Guided", "observe", null));
-        menu.addItem(new WatchUi.MenuItem("Feel", "Guided", "feel", null));
+        menu.addItem(new WatchUi.MenuItem("Breathe", null, "breathe", null));
+        menu.addItem(new WatchUi.MenuItem("Observe", null, "observe", null));
+        menu.addItem(new WatchUi.MenuItem("Feel", null, "feel", null));
+        menu.addItem(new WatchUi.MenuItem("Stretch", null, "stretch", null));
         return menu;
     }
 
@@ -123,6 +126,8 @@ class GarminBreatheApp extends Application.AppBase {
             return new BreathingView(BreathingView.TYPE_RESONANCE);
         } else if (exercise == EX_OBSERVE) {
             return new GuidedView(GuidedView.TYPE_SENSES);
+        } else if (exercise == EX_STRETCH) {
+            return new GuidedView(GuidedView.TYPE_STRETCH);
         } else {
             return new AnchorView(ANCHOR_WORDS[Math.rand() % ANCHOR_WORDS.size()]);
         }

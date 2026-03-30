@@ -10,6 +10,8 @@ class GuidedView extends WatchUi.View {
     static const TYPE_STOP = 0;
     static const TYPE_BODY_SCAN = 1;
     static const TYPE_SENSES = 2;
+    static const TYPE_STRETCH = 3;
+    static const TYPE_ORIENT = 4;
 
     private var _title as String = "";
     private var _steps = [];
@@ -43,6 +45,27 @@ class GuidedView extends WatchUi.View {
                 "Notice 1 thing\nyou can feel"
             ];
             _stepDurations = [20000, 20000, 20000];
+        } else if (type == TYPE_STRETCH) {
+            _title = "Stretch";
+            _steps = [
+                "Tilt head to\nleft shoulder.\nHold",
+                "Now tilt right.\nHold",
+                "Roll shoulders:\nup, back, down",
+                "Squeeze shoulder\nblades back.\nHold",
+                "Open chest:\narms wide,\npalms up"
+            ];
+            _stepDurations = [12000, 12000, 15000, 15000, 12000];
+        } else if (type == TYPE_ORIENT) {
+            _title = "Orient";
+            _steps = [
+                "Pause.\nSoften your gaze",
+                "Slowly look\naround. Notice\n3 things",
+                "Pick one thing.\nNotice its color",
+                "Notice the\nfarthest thing\nyou can see",
+                "Slow breath.\nFeel your feet",
+                "Notice how\nyou feel now"
+            ];
+            _stepDurations = [15000, 15000, 15000, 15000, 15000, 15000];
         } else {
             _title = "STOP";
             _steps = [
