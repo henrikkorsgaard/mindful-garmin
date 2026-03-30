@@ -11,4 +11,11 @@ class BreathingDelegate extends WatchUi.BehaviorDelegate {
         WatchUi.popView(WatchUi.SLIDE_DOWN);
         return true;
     }
+
+    // Long-press UP / menu button opens the main menu
+    function onMenu() as Boolean {
+        WatchUi.pushView(GarminBreatheApp.createMainMenu(),
+            new MainMenuDelegate(), WatchUi.SLIDE_UP);
+        return true;
+    }
 }

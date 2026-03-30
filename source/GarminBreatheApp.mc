@@ -12,12 +12,18 @@ import Toybox.WatchUi;
 (:background)
 class GarminBreatheApp extends Application.AppBase {
 
+    // The 3 exercises
+    static const EX_BREATHE = 0;
+    static const EX_OBSERVE = 1;
+    static const EX_FEEL = 2;
+    static const NUM_EXERCISES = 3;
+
     private static const ANCHOR_WORDS = ["Safe", "Slow", "Here", "Feel"];
 
-    private static const TECH_KEYS = [
-        "tech_box", "tech_478", "tech_resonance",
-        "tech_stop", "tech_bodyscan", "tech_senses",
-        "tech_anchor"
+    private static const REMINDER_MESSAGES = [
+        "Slow down\nand breathe",
+        "Slow down\nand observe",
+        "Slow down\nand feel"
     ];
 
     function initialize() {
@@ -36,12 +42,12 @@ class GarminBreatheApp extends Application.AppBase {
         return [createMainMenu(), new MainMenuDelegate()];
     }
 
-    // Background wake: vibrate + push random technique
+    // Background wake: vibrate + show exercise based on mode
     function onBackgroundData(data) as Void {
         if (Attention has :vibrate) {
             Attention.vibrate([new Attention.VibeProfile(100, 500)]);
         }
-        WatchUi.pushView(createRandomView(), new BreathingDelegate(), WatchUi.SLIDE_UP);
+        WatchUi.switchToView(createRandomView(), new BreathingDelegate(), WatchUi.SLIDE_IMMEDIATE);
         scheduleNextReminder();
     }
 
@@ -52,7 +58,7 @@ class GarminBreatheApp extends Application.AppBase {
     // --- Menu creation ---
 
     static function createMainMenu() as WatchUi.Menu2 {
-        var menu = new WatchUi.Menu2({:title => "Breathe"});
+        var menu = new WatchUi.Menu2({:title => "Mindful"});
         menu.addItem(new WatchUi.MenuItem("Start Exercise", "Random", "start", null));
         menu.addItem(new WatchUi.MenuItem("Try Exercise", null, "try", null));
         menu.addItem(new WatchUi.MenuItem("Settings", null, "settings", null));
@@ -61,16 +67,9 @@ class GarminBreatheApp extends Application.AppBase {
 
     static function createTryMenu() as WatchUi.Menu2 {
         var menu = new WatchUi.Menu2({:title => "Try Exercise"});
-        menu.addItem(new WatchUi.MenuItem("Box Breathing", "4-4-4-4", "box", null));
-        menu.addItem(new WatchUi.MenuItem("4-7-8 Breathing", null, "478", null));
-        menu.addItem(new WatchUi.MenuItem("Resonance", "5.5s / 5.5s", "resonance", null));
-        menu.addItem(new WatchUi.MenuItem("STOP", null, "stop", null));
-        menu.addItem(new WatchUi.MenuItem("Body Scan", null, "bodyscan", null));
-        menu.addItem(new WatchUi.MenuItem("Grounding", "3-2-1 Senses", "senses", null));
-        menu.addItem(new WatchUi.MenuItem("Anchor: Safe", null, "anchor_safe", null));
-        menu.addItem(new WatchUi.MenuItem("Anchor: Slow", null, "anchor_slow", null));
-        menu.addItem(new WatchUi.MenuItem("Anchor: Here", null, "anchor_here", null));
-        menu.addItem(new WatchUi.MenuItem("Anchor: Feel", null, "anchor_feel", null));
+        menu.addItem(new WatchUi.MenuItem("Breathe", "Guided", "breathe", null));
+        menu.addItem(new WatchUi.MenuItem("Observe", "Guided", "observe", null));
+        menu.addItem(new WatchUi.MenuItem("Feel", "Guided", "feel", null));
         return menu;
     }
 
@@ -80,19 +79,15 @@ class GarminBreatheApp extends Application.AppBase {
         var startH = getNum("startHour", 7);
         var endH = getNum("endHour", 20);
         var freq = getNum("freqMin", 60);
+        var guided = getBool("guided", true);
 
+        menu.addItem(new WatchUi.ToggleMenuItem(
+            "Mode",
+            {:enabled => "Guided", :disabled => "Reminder"},
+            "guided", guided, null));
         menu.addItem(new WatchUi.MenuItem("Start Hour", startH.toString() + ":00", "startHour", null));
         menu.addItem(new WatchUi.MenuItem("End Hour", endH.toString() + ":00", "endHour", null));
         menu.addItem(new WatchUi.MenuItem("Frequency", freq.toString() + " min", "freqMin", null));
-
-        // Technique toggles
-        menu.addItem(new WatchUi.ToggleMenuItem("Box Breathing", {:enabled => "On", :disabled => "Off"}, "tech_box", getBool("tech_box", true), null));
-        menu.addItem(new WatchUi.ToggleMenuItem("4-7-8 Breathing", {:enabled => "On", :disabled => "Off"}, "tech_478", getBool("tech_478", true), null));
-        menu.addItem(new WatchUi.ToggleMenuItem("Resonance", {:enabled => "On", :disabled => "Off"}, "tech_resonance", getBool("tech_resonance", true), null));
-        menu.addItem(new WatchUi.ToggleMenuItem("STOP", {:enabled => "On", :disabled => "Off"}, "tech_stop", getBool("tech_stop", true), null));
-        menu.addItem(new WatchUi.ToggleMenuItem("Body Scan", {:enabled => "On", :disabled => "Off"}, "tech_bodyscan", getBool("tech_bodyscan", true), null));
-        menu.addItem(new WatchUi.ToggleMenuItem("Grounding", {:enabled => "On", :disabled => "Off"}, "tech_senses", getBool("tech_senses", true), null));
-        menu.addItem(new WatchUi.ToggleMenuItem("Anchor Word", {:enabled => "On", :disabled => "Off"}, "tech_anchor", getBool("tech_anchor", true), null));
 
         return menu;
     }
@@ -115,32 +110,29 @@ class GarminBreatheApp extends Application.AppBase {
         return menu;
     }
 
-    // --- Technique view creation ---
+    // --- Exercise view creation ---
 
     static function createRandomView() as WatchUi.View {
-        // Build list of enabled technique indices
-        var enabled = [];
-        for (var i = 0; i < TECH_KEYS.size(); i++) {
-            if (getBool(TECH_KEYS[i], true)) {
-                enabled.add(i);
-            }
-        }
-        if (enabled.size() == 0) {
-            return new BreathingView(BreathingView.TYPE_BOX);
-        }
-        var pick = enabled[Math.rand() % enabled.size()] as Number;
-        return createTechniqueView(pick);
+        var pick = Math.rand() % NUM_EXERCISES;
+        return createExerciseView(pick);
     }
 
-    static function createTechniqueView(id as Number) as WatchUi.View {
-        if (id == 0) { return new BreathingView(BreathingView.TYPE_BOX); }
-        if (id == 1) { return new BreathingView(BreathingView.TYPE_478); }
-        if (id == 2) { return new BreathingView(BreathingView.TYPE_RESONANCE); }
-        if (id == 3) { return new GuidedView(GuidedView.TYPE_STOP); }
-        if (id == 4) { return new GuidedView(GuidedView.TYPE_BODY_SCAN); }
-        if (id == 5) { return new GuidedView(GuidedView.TYPE_SENSES); }
-        // Anchor with random word
-        return new AnchorView(ANCHOR_WORDS[Math.rand() % ANCHOR_WORDS.size()]);
+    static function createExerciseView(exercise as Number) as WatchUi.View {
+        var guided = getBool("guided", true);
+
+        if (!guided) {
+            // Reminder mode: just show the message
+            return new ReminderView(REMINDER_MESSAGES[exercise]);
+        }
+
+        // Guided mode: full exercise
+        if (exercise == EX_BREATHE) {
+            return new BreathingView(BreathingView.TYPE_RESONANCE);
+        } else if (exercise == EX_OBSERVE) {
+            return new GuidedView(GuidedView.TYPE_SENSES);
+        } else {
+            return new AnchorView(ANCHOR_WORDS[Math.rand() % ANCHOR_WORDS.size()]);
+        }
     }
 
     // --- Scheduling ---
@@ -150,7 +142,7 @@ class GarminBreatheApp extends Application.AppBase {
         var endHour = getNum("endHour", 20);
         var freqMin = getNum("freqMin", 60);
 
-        // Add jitter: ±25% of frequency
+        // Add jitter: +/-25% of frequency
         var jitterRange = freqMin / 4;
         if (jitterRange < 5) { jitterRange = 5; }
         var jitter = (Math.rand() % (jitterRange * 2 + 1)) - jitterRange;
@@ -163,7 +155,6 @@ class GarminBreatheApp extends Application.AppBase {
         // Check if next time falls within active hours
         var info = Gregorian.info(nextTime, Time.FORMAT_SHORT);
         if (info.hour >= endHour || info.hour < startHour) {
-            // Jump to startHour with random minute
             var todayInfo = Gregorian.info(now, Time.FORMAT_SHORT);
             nextTime = Gregorian.moment({
                 :year => todayInfo.year,
@@ -173,7 +164,6 @@ class GarminBreatheApp extends Application.AppBase {
                 :minute => Math.rand() % 55 + 5,
                 :second => 0
             });
-            // If that's in the past, add a day
             if (nextTime.compare(now) <= 0) {
                 nextTime = nextTime.add(new Time.Duration(86400));
             }

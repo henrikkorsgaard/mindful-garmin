@@ -11,26 +11,12 @@ class TryMenuDelegate extends WatchUi.Menu2InputDelegate {
         var id = item.getId() as String;
         var view = null;
 
-        if (id.equals("box")) {
-            view = new BreathingView(BreathingView.TYPE_BOX);
-        } else if (id.equals("478")) {
-            view = new BreathingView(BreathingView.TYPE_478);
-        } else if (id.equals("resonance")) {
-            view = new BreathingView(BreathingView.TYPE_RESONANCE);
-        } else if (id.equals("stop")) {
-            view = new GuidedView(GuidedView.TYPE_STOP);
-        } else if (id.equals("bodyscan")) {
-            view = new GuidedView(GuidedView.TYPE_BODY_SCAN);
-        } else if (id.equals("senses")) {
-            view = new GuidedView(GuidedView.TYPE_SENSES);
-        } else if (id.equals("anchor_safe")) {
-            view = new AnchorView("Safe");
-        } else if (id.equals("anchor_slow")) {
-            view = new AnchorView("Slow");
-        } else if (id.equals("anchor_here")) {
-            view = new AnchorView("Here");
-        } else if (id.equals("anchor_feel")) {
-            view = new AnchorView("Feel");
+        if (id.equals("breathe")) {
+            view = GarminBreatheApp.createExerciseView(GarminBreatheApp.EX_BREATHE);
+        } else if (id.equals("observe")) {
+            view = GarminBreatheApp.createExerciseView(GarminBreatheApp.EX_OBSERVE);
+        } else if (id.equals("feel")) {
+            view = GarminBreatheApp.createExerciseView(GarminBreatheApp.EX_FEEL);
         }
 
         if (view != null) {

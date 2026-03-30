@@ -25,7 +25,7 @@ class SettingsMenuDelegate extends WatchUi.Menu2InputDelegate {
             }
         }
 
-        // Handle technique toggles
+        // Handle mode toggle
         if (item instanceof WatchUi.ToggleMenuItem) {
             var toggle = item as WatchUi.ToggleMenuItem;
             Storage.setValue(toggle.getId() as String, toggle.isEnabled());
@@ -45,7 +45,6 @@ class HourSelectDelegate extends WatchUi.Menu2InputDelegate {
     function onSelect(item as WatchUi.MenuItem) as Void {
         var hour = item.getId() as Number;
         Storage.setValue(_key, hour);
-        // Reschedule with new hours
         GarminBreatheApp.scheduleNextReminder();
         WatchUi.popView(WatchUi.SLIDE_RIGHT);
     }
@@ -60,7 +59,6 @@ class FrequencySelectDelegate extends WatchUi.Menu2InputDelegate {
     function onSelect(item as WatchUi.MenuItem) as Void {
         var minutes = item.getId() as Number;
         Storage.setValue("freqMin", minutes);
-        // Reschedule with new frequency
         GarminBreatheApp.scheduleNextReminder();
         WatchUi.popView(WatchUi.SLIDE_RIGHT);
     }
