@@ -3,3 +3,6 @@ build/
 .vscode/
 *.prg
 .DS_Store
+developer_key.pem
+developer_key.der
+.claude/settings.local.json
