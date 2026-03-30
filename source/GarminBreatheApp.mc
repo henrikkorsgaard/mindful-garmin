@@ -20,7 +20,7 @@ class GarminBreatheApp extends Application.AppBase {
 
     private static const ANCHOR_WORDS = ["Safe", "Slow", "Here", "Feel"];
 
-    private static const REMINDER_MESSAGES = [
+    static const REMINDER_MESSAGES = [
         "Slow down\nand breathe",
         "Slow down\nand observe",
         "Slow down\nand feel"
@@ -47,7 +47,13 @@ class GarminBreatheApp extends Application.AppBase {
         if (Attention has :vibrate) {
             Attention.vibrate([new Attention.VibeProfile(100, 500)]);
         }
-        WatchUi.switchToView(createRandomView(), new BreathingDelegate(), WatchUi.SLIDE_IMMEDIATE);
+        var pick = Math.rand() % NUM_EXERCISES;
+        var guided = getBool("guided", true);
+        if (guided) {
+            WatchUi.switchToView(createGuidedView(pick), new BreathingDelegate(), WatchUi.SLIDE_IMMEDIATE);
+        } else {
+            WatchUi.switchToView(new ReminderView(REMINDER_MESSAGES[pick], pick), new ReminderDelegate(pick), WatchUi.SLIDE_IMMEDIATE);
+        }
         scheduleNextReminder();
     }
 
@@ -112,20 +118,7 @@ class GarminBreatheApp extends Application.AppBase {
 
     // --- Exercise view creation ---
 
-    static function createRandomView() as WatchUi.View {
-        var pick = Math.rand() % NUM_EXERCISES;
-        return createExerciseView(pick);
-    }
-
-    static function createExerciseView(exercise as Number) as WatchUi.View {
-        var guided = getBool("guided", true);
-
-        if (!guided) {
-            // Reminder mode: just show the message
-            return new ReminderView(REMINDER_MESSAGES[exercise]);
-        }
-
-        // Guided mode: full exercise
+    static function createGuidedView(exercise as Number) as WatchUi.View {
         if (exercise == EX_BREATHE) {
             return new BreathingView(BreathingView.TYPE_RESONANCE);
         } else if (exercise == EX_OBSERVE) {

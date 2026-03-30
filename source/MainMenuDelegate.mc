@@ -1,4 +1,5 @@
 import Toybox.Lang;
+import Toybox.Math;
 import Toybox.WatchUi;
 
 class MainMenuDelegate extends WatchUi.Menu2InputDelegate {
@@ -11,8 +12,16 @@ class MainMenuDelegate extends WatchUi.Menu2InputDelegate {
         var id = item.getId() as String;
 
         if (id.equals("start")) {
-            WatchUi.pushView(GarminBreatheApp.createRandomView(),
-                new BreathingDelegate(), WatchUi.SLIDE_UP);
+            var pick = Math.rand() % GarminBreatheApp.NUM_EXERCISES;
+            var guided = GarminBreatheApp.getBool("guided", true);
+            if (guided) {
+                WatchUi.pushView(GarminBreatheApp.createGuidedView(pick),
+                    new BreathingDelegate(), WatchUi.SLIDE_UP);
+            } else {
+                WatchUi.pushView(
+                    new ReminderView(GarminBreatheApp.REMINDER_MESSAGES[pick], pick),
+                    new ReminderDelegate(pick), WatchUi.SLIDE_UP);
+            }
         } else if (id.equals("try")) {
             WatchUi.pushView(GarminBreatheApp.createTryMenu(),
                 new TryMenuDelegate(), WatchUi.SLIDE_LEFT);

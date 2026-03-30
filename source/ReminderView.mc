@@ -6,11 +6,17 @@ import Toybox.Graphics;
 class ReminderView extends WatchUi.View {
 
     private var _message as String;
+    private var _exercise as Number;
     private var _vibratedStart as Boolean = false;
 
-    function initialize(message as String) {
+    function initialize(message as String, exercise as Number) {
         View.initialize();
         _message = message;
+        _exercise = exercise;
+    }
+
+    function getExercise() as Number {
+        return _exercise;
     }
 
     function onLayout(dc as Graphics.Dc) as Void {

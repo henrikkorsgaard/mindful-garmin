@@ -9,18 +9,26 @@ class TryMenuDelegate extends WatchUi.Menu2InputDelegate {
 
     function onSelect(item as WatchUi.MenuItem) as Void {
         var id = item.getId() as String;
-        var view = null;
+        var exercise = -1;
 
         if (id.equals("breathe")) {
-            view = GarminBreatheApp.createExerciseView(GarminBreatheApp.EX_BREATHE);
+            exercise = GarminBreatheApp.EX_BREATHE;
         } else if (id.equals("observe")) {
-            view = GarminBreatheApp.createExerciseView(GarminBreatheApp.EX_OBSERVE);
+            exercise = GarminBreatheApp.EX_OBSERVE;
         } else if (id.equals("feel")) {
-            view = GarminBreatheApp.createExerciseView(GarminBreatheApp.EX_FEEL);
+            exercise = GarminBreatheApp.EX_FEEL;
         }
 
-        if (view != null) {
-            WatchUi.pushView(view, new BreathingDelegate(), WatchUi.SLIDE_UP);
+        if (exercise >= 0) {
+            var guided = GarminBreatheApp.getBool("guided", true);
+            if (guided) {
+                WatchUi.pushView(GarminBreatheApp.createGuidedView(exercise),
+                    new BreathingDelegate(), WatchUi.SLIDE_UP);
+            } else {
+                WatchUi.pushView(
+                    new ReminderView(GarminBreatheApp.REMINDER_MESSAGES[exercise], exercise),
+                    new ReminderDelegate(exercise), WatchUi.SLIDE_UP);
+            }
         }
     }
 }
